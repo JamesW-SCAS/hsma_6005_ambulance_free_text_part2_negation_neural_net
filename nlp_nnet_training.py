@@ -27,7 +27,8 @@ batch_size = 32
 seed = 42
 
 # Load dataset
-df = pd.read_csv('training_data_1.csv')
+df = pd.read_csv('training_data_1.csv'\
+    , nrows=10)
 target_column = 'negated'
 
 # Prepare features and target
@@ -37,3 +38,13 @@ y = df[target_column]
 # Split the data
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2,\
     random_state=seed, stratify=df[target_column])
+
+# Set up TF TextVectorization layer for use in building Neural Net.
+max_features = 1000
+sequence_length = 50
+
+vectorize_layer = TextVectorization(
+    standardize='lower_and_strip_punctuation',
+    max_tokens=max_features,
+    output_mode='int',
+    output_sequence_length=sequence_length)

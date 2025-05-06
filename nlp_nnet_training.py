@@ -28,16 +28,26 @@ seed = 42
 
 # Load dataset
 df = pd.read_csv('training_data_1.csv'\
-    , nrows=10)
+    , nrows=100)
 target_column = 'negated'
 
 # Prepare features and target
 X = df.drop(target_column, axis=1)
 y = df[target_column]
 
-# Split the data
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2,\
-    random_state=seed, stratify=df[target_column])
+# Split out test and train data
+X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.2,\
+    random_state=seed, stratify = y)
+
+# Further split out validation data
+X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp,\
+     test_size=0.2,\
+    random_state=seed, stratify = y_temp)
+
+# Print shapes of train/test/val dataframes
+print(f'X_train shape: {X_train.shape}, X_test shape: {X_test.shape}, \
+X_val shape: {X_val.shape}, y_train shape: {y_train.shape}, \
+y_test shape: {y_test.shape}, y_val shape: {y_val.shape}')
 
 # Set up TF TextVectorization layer for use in building Neural Net.
 max_features = 1000
@@ -48,3 +58,23 @@ vectorize_layer = TextVectorization(
     max_tokens=max_features,
     output_mode='int',
     output_sequence_length=sequence_length)
+
+# Call adapt on the training text (no labels)
+vectorize_layer.adapt(X_train)
+
+# create a function that applies the vectorize_layer.
+def vectorize_text(text):
+    text = tf.expand_dims(text, -1)
+    return vectorize_layer(text)
+
+# Now we've adapted the preprocessing layer (vectorize_layer) to deal with
+# integer representations of our text strings, we'll now apply the layer
+# to the training, validation and test data sets we created earlier, and
+# store them in new variables (so we can still access the raw unprocessed data
+# if needed).  This makes sure that all the datasets are prepared in the 
+# format needed to be used in the neural network.  We'll use the 
+# vectorize_text function we defined above to do this for us.
+
+train_ds = X_train.map(vectorize_text)
+# val_ds = X_val.map(vectorize_text)
+# test_ds = X_test.map(vectorize_text)

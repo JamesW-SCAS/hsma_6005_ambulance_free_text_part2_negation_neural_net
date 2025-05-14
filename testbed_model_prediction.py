@@ -12,6 +12,9 @@ threshold = 0.5
 
 # Test sentence
 test_sent = ["I did go to school","oh no you didn't","Yes I did"]
+# Not sure why I need to do the following as Unix is meant to convert 
+# straight to tensors according to Dan's course example - but it doesn't seem
+# to work on my Linux in WSL...
 tensor = tf.convert_to_tensor(test_sent)
 
 # Call predict method of model on the test sentence

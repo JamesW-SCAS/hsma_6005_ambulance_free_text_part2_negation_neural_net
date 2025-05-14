@@ -76,5 +76,28 @@ def vectorize_text(text):
 # vectorize_text function we defined above to do this for us.
 
 train_ds = X_train.map(vectorize_text)
-# val_ds = X_val.map(vectorize_text)
-# test_ds = X_test.map(vectorize_text)
+val_ds = X_val.map(vectorize_text)
+test_ds = X_test.map(vectorize_text)
+
+# Now build the Neural Network
+# **CONSIDER - using transfer learning from a pre-trained embedding layer such
+# as "https://tfhub.dev/google/nnlm-en-dim50/2" which has been trained on 
+# common words.
+
+# Embedding layer
+embedding_dim = 16
+
+model = tf.keras.Sequential([
+    layers.Embedding(max_features+1, embedding_dim),
+    layers.Dropout(0.2),
+    layers.GlobalAveragePooling1D(),
+    layers.Dropout(0.2),
+    layers.Dense(1)])
+    
+# Dropout layer #1
+
+# GlobalAveragePooling1D layer
+
+# Dropout layer #2
+
+# Densely connected layer (output layer)

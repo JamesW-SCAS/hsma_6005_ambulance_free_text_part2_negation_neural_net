@@ -15,7 +15,7 @@ epochs = 20
 
 # Load dataset
 df = pd.read_csv('training_data_1.csv'
-, nrows=100
+# , nrows=100
 )
 target_column = 'negated'
 text_column = 'sentence'  
@@ -110,3 +110,21 @@ history = model.fit(
 # Evaluate
 test_loss, test_acc = model.evaluate(test_ds)
 print(f"\nTest accuracy: {test_acc:.3f}")
+
+# Export the model complete with  vectorization layer, 
+# all the layers and trained weights, and a sigmoid output layer
+export_model = tf.keras.Sequential([
+    vectorize_layer, # The custom function created earlier
+    model, # The model, inc its layers and weights
+    layers.Activation('sigmoid')]) # Sigmoid activation layer
+
+# Compile the new export model. We use from_logits=False here because
+# the sigmoid activation function will normalise the outputs to between 0 and
+# 1 anyway
+export_model.compile(
+    optimizer='adam',
+    loss=losses.BinaryCrossentropy(from_logits=False),
+    metrics=['accuracy'])
+
+# Save the model so it can be re-used elsewhere without retraining
+export_model.save('trained_neg_model.keras')

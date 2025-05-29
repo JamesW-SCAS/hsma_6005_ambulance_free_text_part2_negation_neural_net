@@ -14,19 +14,19 @@ threshold = 0.2
 # Load in the test dataframe
 df = pd.read_csv(
     'training_data.csv',
-    nrows=2
+    nrows=200
 )
 
-# Apply the predictor to each row in the dataframe
-# for index, row in df.iterrows():
-
+# Fill blanks in the sentences and add sentences to a series
 sentences = df['12_lead_label_sentence'].fillna('').astype(str)
 
-# Batch prediction
+# Make predictions on batch of sentences (more efficient)
 tensor = tf.convert_to_tensor(sentences.tolist())
+# Flatten the Numpy arrays so that results can be compared to threshold
 predicted_confidences = trained_neg_model.predict(tensor, verbose=0).flatten()
+# Compare prediction to threshold and store as boolean flag
 predicted_labels = (predicted_confidences >= threshold).astype(int)
 
-# Store results
+# Store results in new columns
 df['predicted_confidence'] = predicted_confidences
 df['predicted_label'] = predicted_labels

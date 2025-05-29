@@ -83,21 +83,57 @@ test_ds = X_test.map(vectorize_text)
 # **CONSIDER - using transfer learning from a pre-trained embedding layer such
 # as "https://tfhub.dev/google/nnlm-en-dim50/2" which has been trained on 
 # common words.
-
-# Embedding layer
 embedding_dim = 16
 
 model = tf.keras.Sequential([
-    layers.Embedding(max_features+1, embedding_dim),
-    layers.Dropout(0.2),
-    layers.GlobalAveragePooling1D(),
-    layers.Dropout(0.2),
-    layers.Dense(1)])
-    
-# Dropout layer #1
+    layers.Embedding(max_features+1, embedding_dim), # Embedding layer
+    layers.Dropout(0.2), # Dropout layer #1, 20% dropout
+    layers.GlobalAveragePooling1D(), # GlobalAveragePooling1D layer
+    layers.Dropout(0.2), # Dropout layer #2, 20% dropout
+    layers.Dense(1)]) # Densely connected layer (output layer)
 
-# GlobalAveragePooling1D layer
+# Compile model, inc optimizer (Adam), loss function (Binary Crossentropy),
+# and perf metrics
+model.compile(optimizer='adam',
+              loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
+              metrics=['accuracy'])
 
-# Dropout layer #2
+# Set EarlyStopping callback
+earlystop_callback = EarlyStopping(
+    monitor='val_accuracy',
+    min_delta=0.001, # minimum amount accuracy must improve
+    patience=1) # No. epochs to wait until training stops
 
-# Densely connected layer (output layer)
+# Now train the model ("fitting")
+epochs = 20 # Specify to train for max 20 epochs
+
+history = model.fit(
+    train_ds, y_train,
+    validation_data=(val_ds, y_val),
+    epochs=epochs,
+    #callbacks=earlystop_callback,
+    verbose=1)
+
+# Now evaluate model on (unseen) test data
+loss, accuracy = model.evaluate(test_ds)
+print ("EVALUATION ON TEST DATASET")
+print (f"Loss : {loss:.2f}")
+print (f"Accuracy : {accuracy:.2f}")
+
+# Export the model complete with  vectorization layer, 
+# all the layers and trained weights, and a sigmoid output layer
+export_model = tf.keras.Sequential([
+    vectorize_layer, # The custom function created earlier
+    model, # The model, inc its layers and weights
+    layers.Activation('sigmoid')]) # Sigmoid activation layer
+
+# Compile the new export model. We use from_logits=False here because
+# the sigmoid activation function will normalise the outputs to between 0 and
+# 1 anyway
+export_model.compile(
+    optimizer='adam',
+    loss=losses.BinaryCrossentropy(from_logits=False),
+    metrics=['accuracy'])
+
+# Save the model so it can be re-used elsewhere without retraining
+export_model.save('trained_neg_model.keras')

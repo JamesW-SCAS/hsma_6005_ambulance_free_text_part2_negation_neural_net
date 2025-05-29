@@ -103,7 +103,7 @@ history = model.fit(
     train_ds,
     validation_data=val_ds,
     epochs=epochs,
-    callbacks=[earlystop_callback],
+    # callbacks=[earlystop_callback],
     verbose=1
 )
 
@@ -127,4 +127,4 @@ export_model.compile(
     metrics=['accuracy'])
 
 # Save the model so it can be re-used elsewhere without retraining
-export_model.save('trained_neg_model.keras')
+export_model.save('trained_neg_model_v1.keras')

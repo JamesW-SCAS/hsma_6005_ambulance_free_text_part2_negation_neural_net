@@ -24,16 +24,26 @@ df = pd.read_csv(
     nrows=20
 )
 
-# Fill blanks in the sentences and add sentences to a series
-sentences = df['12_lead_label_sentence'].fillna('').astype(str)
+# loop through columns (add more columns to test as required)
+# make list of columns
+cols = [
+    '12_lead_label_sentence',
+    'oxygen_label_sentence'
+    ]
 
-# Make predictions on batch of sentences (more efficient)
-tensor = tf.convert_to_tensor(sentences.tolist())
-# Flatten the Numpy arrays so that results can be compared to threshold
-predicted_confidences = trained_neg_model.predict(tensor, verbose=0).flatten()
-# Compare prediction to threshold and store as boolean flag
-predicted_labels = (predicted_confidences >= threshold).astype(int)
+# loop through columns, testing each
+for x in cols:
+    # Fill blanks in the sentences and add sentences to a series
+    sentences = df[x].fillna('').astype(str)
 
-# Store results in new columns
-df['predicted_confidence'] = predicted_confidences
-df['predicted_label'] = predicted_labels
+    # Make predictions on batch of sentences (more efficient)
+    tensor = tf.convert_to_tensor(sentences.tolist())
+    # Flatten the Numpy arrays so that results can be compared to threshold
+    predicted_confidences = trained_neg_model.predict(tensor, verbose=0).flatten()
+    # Compare prediction to threshold and store as boolean flag
+    predicted_labels = (predicted_confidences >= threshold).astype(int)
+
+    # Store results in new columns
+    # print(f'neg_{x}')
+    df[f'neg_conf_{x}'] = predicted_confidences
+    df[f'neg_label_{x}'] = predicted_labels

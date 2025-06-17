@@ -9,12 +9,19 @@ trained_neg_model = keras.models.load_model(filename)
 
 # Set the threshold for the boolean labels (higher is more likely to be negated)
 threshold = 0.2
-# test_sent = ["Gave Oxygen for 20min", "o2 not given", "full 12 lead ecg refused"]
+
+'''
+Need to:
+0. Check with Phil how good he thinks the NER is
+1. loop through the fields that have sentences - 12L and O2
+2. Create output fields for both 12L and O2, but in a way where more 
+fields can be added later - loop?
+'''
 
 # Load in the test dataframe
 df = pd.read_csv(
     'training_data.csv',
-    nrows=200
+    nrows=20
 )
 
 # Fill blanks in the sentences and add sentences to a series

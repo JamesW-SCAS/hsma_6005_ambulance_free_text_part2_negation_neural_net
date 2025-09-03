@@ -10,17 +10,10 @@ trained_neg_model = keras.models.load_model(filename)
 # Set the threshold for the boolean labels (higher is more likely to be negated)
 threshold = 0.2
 
-'''
-Need to:
-0. Check with Phil how good he thinks the NER is
-1. loop through the fields that have sentences - 12L and O2
-2. Create output fields for both 12L and O2, but in a way where more 
-fields can be added later - loop?
-'''
-
 # Load in the test dataframe
 df = pd.read_csv(
-    'training_data.csv',
+    "test_ner_data_feb_2025.csv",
+    # 'training_data.csv',
     nrows=20
 )
 
@@ -44,6 +37,5 @@ for x in cols:
     predicted_labels = (predicted_confidences >= threshold).astype(int)
 
     # Store results in new columns
-    # print(f'neg_{x}')
     df[f'neg_conf_{x}'] = predicted_confidences
     df[f'neg_label_{x}'] = predicted_labels

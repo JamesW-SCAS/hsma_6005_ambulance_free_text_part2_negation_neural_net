@@ -127,4 +127,4 @@ export_model.compile(
     metrics=['accuracy'])
 
 # Save the model so it can be re-used elsewhere without retraining
-export_model.save('trained_neg_model_v1.keras')
+# export_model.save('trained_neg_model_v1.keras')
